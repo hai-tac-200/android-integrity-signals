@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.integrity.signals.RootSignalChecker
+import com.example.integrity.signals.Signal
 import com.example.integrity.ui.theme.AndroidIntegritySignalsTheme
 
 class MainActivity : ComponentActivity() {
@@ -45,7 +47,7 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen() {
-    var scanResultText by remember { mutableStateOf("") }
+    var signals by remember { mutableStateOf<List<Signal>>(emptyList()) }
 
     Scaffold(
         topBar = {
@@ -70,7 +72,7 @@ fun MainScreen() {
 
             Button(
                 onClick = {
-                    scanResultText = "Scan not implemented yet"
+                    signals = RootSignalChecker.check()
                 }
             ) {
                 Text(text = "Scan device")
@@ -78,13 +80,18 @@ fun MainScreen() {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            if (scanResultText.isNotEmpty()) {
-                Text(
-                    text = scanResultText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                signals.forEach { signal ->
+                    Text(
+                        text = "${signal.name} | detected=${signal.detected} | detail=${signal.detail}",
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }
